@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Finals Sprint Hub — DiffCal &amp; Chem Mastery</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Sticky Top Sprint & Navigation Bar -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-left">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <div>
+          <h1 class="brand-title">Finals Sprint Hub</h1>
+          <span class="brand-sub" id="current-block-pill">Loading sprint window…</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 35/5 Focus / Diffuse Sprint Timer -->
+    <div class="timer-widget" id="timer-widget" data-mode="focus">
+      <div class="timer-badge" id="timer-mode-badge">FOCUS</div>
+      <div class="timer-display" id="timer-display">35:00</div>
+      <div class="timer-progress-wrap" aria-hidden="true">
+        <div class="timer-progress-bar" id="timer-progress-bar"></div>
+      </div>
+      <div class="timer-controls">
+        <button class="btn btn-primary btn-sm" id="btn-start-sprint" title="Start a 35-minute focus sprint">Start 1 Sprint</button>
+        <button class="btn btn-ghost btn-sm" id="btn-reset-timer" title="Reset current timer">Reset</button>
+        <button class="btn btn-ghost btn-sm" id="btn-switch-mode" title="Toggle between 35m Focus and 5m Diffuse break">5m Break</button>
+      </div>
+      <div class="sprint-counter" id="sprint-counter" title="Completed 35-min focus sprints">
+        <span class="sprint-count-num" id="sprint-count-num">0</span>
+        <span class="sprint-count-label">sprints</span>
+      </div>
+    </div>
+
+    <div class="topbar-right" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-outline btn-sm sleep-btn" id="btn-sleep-guard" title="Configure gentle Night Wind-Down &amp; Sleep Cut-off">
+        🌙 <span id="sleep-cutoff-pill">11:15 PM</span>
+      </button>
+      <button class="btn btn-outline btn-sm cover-global-btn" id="btn-global-cover" aria-pressed="false" title="Blur all cheat-sheet formulas and answers until clicked">
+        <span class="eye-icon">◉</span> Cover &amp; Recall: <strong id="global-cover-state">OFF</strong>
+      </button>
+    </div>
+  </header>
+
+  <!-- Primary Navigation Tabs -->
+  <nav class="main-nav" id="main-nav" aria-label="Primary sections">
+    <button class="nav-tab active" data-tab="diffcal">
+      <span class="tab-accent calc-accent"></span>
+      Differential Calculus
+      <span class="tab-pill">8-Q Exam</span>
+    </button>
+    <button class="nav-tab" data-tab="chem">
+      <span class="tab-accent chem-accent"></span>
+      Chemistry for Engineers
+      <span class="tab-pill">4 Modules</span>
+    </button>
+    <button class="nav-tab" data-tab="interleaved">
+      <span class="tab-accent mix-accent"></span>
+      Interleaved Mix
+      <span class="tab-pill">Blind Topics</span>
+    </button>
+    <button class="nav-tab" data-tab="errorlog">
+      <span class="tab-accent err-accent"></span>
+      Live Error Log
+      <span class="tab-pill err-pill" id="nav-error-count">0</span>
+    </button>
+    <button class="nav-tab" data-tab="schedule">
+      <span class="tab-accent sched-accent"></span>
+      Sprint Schedule
+      <span class="tab-pill" id="nav-sched-progress">0/7</span>
+    </button>
+  </nav>
+
+  <!-- Gentle Night Wind-Down / Sleep Reminder Banner -->
+  <div class="night-banner hidden" id="night-banner" role="region" aria-label="Night Wind-Down Reminder">
+    <div class="night-banner-inner">
+      <span class="night-icon" aria-hidden="true">🌙</span>
+      <div class="night-copy">
+        <strong id="night-banner-title">Night Wind-Down Window — Protect Your Sleep to Lock In Today's Chunks</strong>
+        <span id="night-banner-sub">Sleep consolidates neural pathways and clears metabolic waste. Late-night cramming erodes Thursday recall — wrap your current problem, scan 2 Error Log tags, and sleep.</span>
+      </div>
+      <div class="night-actions">
+        <button class="btn btn-xs btn-primary" id="btn-night-winddown">Start 5m Wind-Down &amp; Stop</button>
+        <button class="btn btn-xs btn-outline" id="btn-night-snooze">Snooze 15m</button>
+        <button class="btn btn-xs btn-ghost" id="btn-night-dismiss">Dismiss</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Closed-Notes Exam Lock Banner (visible only during active mock exam) -->
+  <div class="exam-lock-banner hidden" id="exam-lock-banner">
+    <div class="exam-lock-inner">
+      <span class="lock-dot"></span>
+      <strong id="exam-lock-title">Closed-Notes Mock Exam Active</strong>
+      <span>Cheat sheets &amp; hints are locked until submission.</span>
+      <span class="exam-clock" id="exam-lock-clock">00:00</span>
+      <button class="btn btn-sm btn-primary" id="btn-return-exam">Return to Exam</button>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="workspace" id="workspace">
+    <!-- TAB 1: DIFFERENTIAL CALCULUS -->
+    <section class="tab-panel active" id="panel-diffcal" data-tab="diffcal">
+      <div class="subnav-bar">
+        <div class="subnav-tabs" data-subnav="diffcal">
+          <button class="subtab active" data-sub="calc-sheets">Visual Cheat Sheets</button>
+          <button class="subtab" data-sub="calc-viz">Interactive Visualizers</button>
+          <button class="subtab" data-sub="calc-drills">Cold-Solve &amp; Drills</button>
+          <button class="subtab" data-sub="calc-mock">8-Question Exam Simulator</button>
+        </div>
+        <div class="subnav-meta">
+          <span class="legend-chip"><span class="swatch-red"></span> Red = Chain-Rule Inner Derivative</span>
+        </div>
+      </div>
+
+      <div class="subpanel active" id="sub-calc-sheets"></div>
+      <div class="subpanel" id="sub-calc-viz"></div>
+      <div class="subpanel" id="sub-calc-drills"></div>
+      <div class="subpanel" id="sub-calc-mock"></div>
+    </section>
+
+    <!-- TAB 2: CHEMISTRY FOR ENGINEERS -->
+    <section class="tab-panel" id="panel-chem" data-tab="chem">
+      <div class="subnav-bar">
+        <div class="subnav-tabs" data-subnav="chem">
+          <button class="subtab active" data-sub="chem-sheets">Visual Cheat Sheets</button>
+          <button class="subtab" data-sub="chem-viz">Interactive SVG &amp; Steppers</button>
+          <button class="subtab" data-sub="chem-drills">Module Drills</button>
+          <button class="subtab" data-sub="chem-mock">Comprehensive Mock Exam</button>
+        </div>
+        <div class="subnav-meta">
+          <span class="legend-chip"><span class="swatch-amber"></span> Amber = High-Frequency Exam Trap</span>
+        </div>
+      </div>
+
+      <div class="subpanel active" id="sub-chem-sheets"></div>
+      <div class="subpanel" id="sub-chem-viz"></div>
+      <div class="subpanel" id="sub-chem-drills"></div>
+      <div class="subpanel" id="sub-chem-mock"></div>
+    </section>
+
+    <!-- TAB 3: INTERLEAVED MIX -->
+    <section class="tab-panel" id="panel-interleaved" data-tab="interleaved">
+      <div id="interleaved-root"></div>
+    </section>
+
+    <!-- TAB 4: LIVE ERROR LOG -->
+    <section class="tab-panel" id="panel-errorlog" data-tab="errorlog">
+      <div id="errorlog-root"></div>
+    </section>
+
+    <!-- TAB 5: SCHEDULE TRACKER -->
+    <section class="tab-panel" id="panel-schedule" data-tab="schedule">
+      <div id="schedule-root"></div>
+    </section>
+  </main>
+
+  <!-- Diffuse Break Off-Screen Modal (with 1-Minute Teach It Prompt) -->
+  <div class="modal-backdrop hidden" id="diffuse-modal" role="dialog" aria-modal="true" aria-labelledby="diffuse-title">
+    <div class="modal-card diffuse-card">
+      <div class="diffuse-glow" aria-hidden="true"></div>
+      <span class="badge badge-violet">SPRINT COMPLETE · 1-MIN TEACH IT + 5-MIN DIFFUSE</span>
+      <h2 id="diffuse-title">Verify Chunking, Then Step Away</h2>
+
+      <!-- 1-Minute Teach It Feynman Check -->
+      <div class="teach-box" id="diffuse-teach-box">
+        <div class="teach-header">
+          <span class="badge badge-cyan">1-MINUTE TEACH IT (FEYNMAN CHECK)</span>
+          <span class="teach-clock" id="diffuse-teach-clock">01:00</span>
+        </div>
+        <p class="teach-prompt-text" id="diffuse-teach-prompt">Explain the core rule you just practiced out loud in plain words — zero peeking at formulas!</p>
+        <div class="teach-controls">
+          <button class="btn btn-xs btn-primary" id="btn-diffuse-teach-timer">Start 60s Voice Check</button>
+          <label class="teach-check"><input type="checkbox" id="chk-diffuse-taught" /> Explained out loud cleanly ✓</label>
+        </div>
+      </div>
+
+      <p class="modal-lead">Now step away from the screen so your diffuse network consolidates today's chunks:</p>
+      <ul class="diffuse-checklist">
+        <li>Stand up, roll shoulders, and look at something 20+ feet away</li>
+        <li>Drink water — no scrolling, no phone feeds, no new equations</li>
+        <li>Let any stuck problem simmer effortlessly until the chime rings</li>
+      </ul>
+      <div class="diffuse-timer-big" id="diffuse-modal-clock">05:00</div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="btn-diffuse-dismiss">Keep Running in Background</button>
+        <button class="btn btn-outline" id="btn-diffuse-skip">Start Next Focus Sprint Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dedicated 1-Minute Teach It Modal (End of Schedule Sprint Block) -->
+  <div class="modal-backdrop hidden" id="teach-modal" role="dialog" aria-modal="true" aria-labelledby="teach-modal-title">
+    <div class="modal-card teach-modal-card">
+      <div class="modal-header-row">
+        <div>
+          <span class="badge badge-cyan">1-MINUTE TEACH IT · CHUNKING CHECK</span>
+          <h2 id="teach-modal-title">Explain the Core Rule Out Loud</h2>
+        </div>
+        <button class="icon-close" id="btn-teach-close" aria-label="Close">✕</button>
+      </div>
+      <p class="card-sub" id="teach-modal-block-label" style="margin-bottom:10px;"></p>
+      <div class="teach-box" style="margin:0 0 14px;">
+        <div class="teach-header">
+          <strong>Your 60-Second Feynman Prompt</strong>
+          <span class="teach-clock" id="teach-modal-clock">01:00</span>
+        </div>
+        <p class="teach-prompt-text" id="teach-modal-prompt"></p>
+        <div class="teach-controls">
+          <button class="btn btn-sm btn-primary" id="btn-teach-start">Start 60s Countdown</button>
+          <button class="btn btn-sm btn-ghost" id="btn-teach-reset">Reset 60s</button>
+        </div>
+      </div>
+      <label class="field-label" for="teach-modal-summary">Optional 1-line plain-English takeaway (saved to this block):</label>
+      <textarea id="teach-modal-summary" class="input textarea" rows="2" placeholder="e.g., Always convert pm→cm before cubing a, and never drop the red inner derivative u'."></textarea>
+      <label class="rubric-item" style="margin-top:10px;">
+        <input type="checkbox" id="chk-teach-verified" />
+        <span><strong>I explained this rule out loud in plain words without peeking</strong> (kills the illusion of competence!)</span>
+      </label>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="btn-teach-cancel">Not Yet</button>
+        <button class="btn btn-emerald" id="btn-teach-complete">Lock In Block &amp; Mark Done ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Night Wind-Down & Sleep Guard Settings Modal -->
+  <div class="modal-backdrop hidden" id="sleep-modal" role="dialog" aria-modal="true" aria-labelledby="sleep-modal-title">
+    <div class="modal-card sleep-card">
+      <div class="modal-header-row">
+        <div>
+          <span class="badge badge-violet">LEARNING HOW TO LEARN · SLEEP CONSOLIDATION</span>
+          <h2 id="sleep-modal-title">Night Wind-Down &amp; Sleep Guard</h2>
+        </div>
+        <button class="icon-close" id="btn-sleep-close" aria-label="Close">✕</button>
+      </div>
+      <p class="card-sub" style="margin-bottom:14px;">Your brain builds permanent math &amp; chem chunks <strong>during deep sleep</strong>. Set a firm wind-down cut-off so you stop cramming on time and wake up sharp for Thursday finals.</p>
+      <div class="grid-2" style="gap:12px;margin-bottom:12px;">
+        <div>
+          <label class="field-label" for="sleep-cutoff-input">Night Wind-Down Cut-Off Time</label>
+          <input type="time" id="sleep-cutoff-input" class="input" style="width:100%;" value="23:15" />
+        </div>
+        <div>
+          <label class="field-label">Quick Schedule Presets</label>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-xs btn-outline" data-sleep-preset="22:15">Tue/Wed (10:15 PM)</button>
+            <button type="button" class="btn btn-xs btn-outline" data-sleep-preset="23:15">Sun/Mon (11:15 PM)</button>
+          </div>
+        </div>
+      </div>
+      <label class="rubric-item" style="margin-bottom:12px;">
+        <input type="checkbox" id="sleep-enabled-chk" checked />
+        <span>Enable gentle Night Wind-Down banner starting 15 min before cut-off</span>
+      </label>
+      <div class="info-box" style="margin-top:0;">
+        <strong>5-Minute Sleep Lock-In Ritual:</strong> (1) Do ONE final 1-Minute Teach It out loud &rarr; (2) Glance at your top 2 Error Log tags &rarr; (3) Close laptop &amp; dim lights. Your hippocampus will replay those exact chunks overnight.
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline btn-sm" id="btn-sleep-preview">Preview Wind-Down Banner Now</button>
+        <button class="btn btn-primary btn-sm" id="btn-sleep-save">Save Sleep Guard</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Flag Mistake / Error Log Modal -->
+  <div class="modal-backdrop hidden" id="flag-modal" role="dialog" aria-modal="true" aria-labelledby="flag-title">
+    <div class="modal-card flag-card">
+      <div class="modal-header-row">
+        <div>
+          <span class="badge badge-red">LIVE ERROR LOG</span>
+          <h2 id="flag-title">Tag What Trapped You</h2>
+        </div>
+        <button class="icon-close" id="btn-flag-close" aria-label="Close">✕</button>
+      </div>
+      <div class="flag-question-preview" id="flag-question-preview"></div>
+      <div class="flag-section">
+        <label class="field-label">Select Trap Tag(s):</label>
+        <div class="trap-tag-grid" id="flag-tag-grid"></div>
+      </div>
+      <div class="flag-section">
+        <label class="field-label" for="flag-custom-tag">Custom Trap Tag (optional):</label>
+        <input type="text" id="flag-custom-tag" class="input" placeholder="e.g., Forgot absolute value on arcsec" />
+      </div>
+      <div class="flag-section">
+        <label class="field-label" for="flag-note">Quick Post-Mortem Note (1 sentence):</label>
+        <textarea id="flag-note" class="input textarea" rows="2" placeholder="What will you check first next time?"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="btn-flag-cancel">Cancel</button>
+        <button class="btn btn-danger" id="btn-flag-save">Save to Error Log</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- KaTeX CDN (gracefully degrades if offline) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+
+  <!-- App Data & Modules (classic script order — works on both file:// and http://) -->
+  <script defer src="js/data-schedule.js"></script>
+  <script defer src="js/data-calc-sheets.js"></script>
+  <script defer src="js/data-calc-questions.js"></script>
+  <script defer src="js/data-chem-sheets.js"></script>
+  <script defer src="js/data-chem-questions.js"></script>
+  <script defer src="js/visualizers.js"></script>
+  <script defer src="js/quiz-engine.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
